@@ -189,26 +189,33 @@
   @keyframes pop-in{from{transform:scale(0.4); opacity:0;} to{transform:scale(1); opacity:1;}}
 
   /* ==================== CSS: Scene 2 — Pop the Balloons ==================== */
-  /* 2×2 grid holding clickable balloons */
+  /* ---------- Scene 2: Balloons ---------- */
   .balloon-field{
-    position:relative; width:100%; max-width:300px; height:260px;
+    position:relative; width:100%; max-width:300px; min-height:260px;
     display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; align-items:end;
     margin:10px 0 6px;
   }
-  /* Individual balloon with bobbing animation */
+  .balloon-slot{
+    position:relative; display:flex; flex-direction:column; align-items:center;
+    justify-content:flex-end; min-height:150px;
+  }
   .balloon{
     position:relative; cursor:pointer; user-select:none;
     transition:transform .18s ease;
     animation:bob 3.4s ease-in-out infinite;
   }
-  .balloon:nth-child(2){animation-delay:.4s;}
-  .balloon:nth-child(3){animation-delay:.8s;}
-  .balloon:nth-child(4){animation-delay:1.2s;}
+  .balloon-slot:nth-child(2) .balloon{animation-delay:.4s;}
+  .balloon-slot:nth-child(3) .balloon{animation-delay:.8s;}
+  .balloon-slot:nth-child(4) .balloon{animation-delay:1.2s;}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg);} 50%{transform:translateY(-10px) rotate(2deg);}}
   .balloon svg{width:78px; height:96px; filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));}
-  /* Shrinks away when popped */
   .balloon.popped{animation:none; transform:scale(0); opacity:0; pointer-events:none;}
-  /* "X / 4 popped" counter text */
+  .balloon-word{
+    margin-top:8px; font-family:'Dancing Script', cursive; font-weight:700;
+    font-size:22px; color:var(--gold-light); opacity:0; transform:translateY(-8px) scale(0.7);
+    transition:opacity .4s ease, transform .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  .balloon-word.show{opacity:1; transform:translateY(0) scale(1);}
   .balloon-counter{font-size:13px; letter-spacing:.08em; color:var(--gold-light); margin-top:4px;}
 
   /* ==================== CSS: Scene 3 — Blow the Candle ==================== */
@@ -538,26 +545,38 @@
     }
   }
 
-  /* ---------- Scene 2: Pop-the-Balloons Game ---------- */
+  // ---------- Scene 2: balloons ----------
   const balloonField = document.getElementById('balloonField');
   const popCountEl = document.getElementById('popCount');
   const balloonNext = document.getElementById('balloonNext');
   const balloonColors = ['#e1526f','#e8b94a','#ffd1dc','#c9556b'];
+  const balloonWords = ['You', 'are', 'so', 'special'];
   let popped = 0;
-  // Build 4 clickable SVG balloons
   balloonColors.forEach((c,idx)=>{
+    const slot = document.createElement('div');
+    slot.className='balloon-slot';
+
     const div = document.createElement('div');
     div.className='balloon';
     div.innerHTML = `<svg viewBox="0 0 78 96"><ellipse cx="39" cy="38" rx="34" ry="38" fill="${c}"/><path d="M39 76 L34 84 L44 84 Z" fill="${c}"/><line x1="39" y1="86" x2="39" y2="120" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/></svg>`;
+
+    const word = document.createElement('div');
+    word.className='balloon-word';
+    word.textContent = balloonWords[idx];
+
     div.addEventListener('click', function handler(){
       if(div.classList.contains('popped')) return;
       div.classList.add('popped');
-      burstConfetti(balloonField, 10);
+      burstConfetti(slot, 10);
+      word.classList.add('show');
       popped++;
       popCountEl.textContent = popped;
-      if(popped>=4){ balloonNext.disabled=false; }  // unlock Continue button
+      if(popped>=4){ balloonNext.disabled=false; }
     });
-    balloonField.appendChild(div);
+
+    slot.appendChild(div);
+    slot.appendChild(word);
+    balloonField.appendChild(slot);
   });
 
   /* ---------- Scene 3: Blow Out the Candle ---------- */
@@ -635,7 +654,8 @@
   document.getElementById('replayBtn').addEventListener('click', ()=>{
     // Reset all interactive state back to initial values
     popped = 0; popCountEl.textContent = 0; balloonNext.disabled = true;
-    Array.from(balloonField.children).forEach(b=>b.classList.remove('popped'));
+    Array.from(balloonField.querySelectorAll('.balloon')).forEach(b=>b.classList.remove('popped'));
+    Array.from(balloonField.querySelectorAll('.balloon-word')).forEach(w=>w.classList.remove('show'));
     flame.classList.remove('out'); smoke.classList.remove('show');
     candleHint.textContent = 'Tap the flame to make a wish'; candleNext.disabled = true;
     bouquet.innerHTML=''; bouquetBuilt=false;
