@@ -47,23 +47,18 @@
     font-family:'Poppins', sans-serif;
     color:var(--cream);
     overflow:hidden;
-    /* Radial gradient sunset background */
-    background:
-      radial-gradient(120% 90% at 50% -10%, var(--bg-peach) 0%, var(--bg-warm) 32%, var(--bg-mid) 62%, var(--bg-deep) 100%);
+    background: radial-gradient(120% 90% at 50% -10%, var(--bg-peach) 0%, var(--bg-warm) 32%, var(--bg-mid) 62%, var(--bg-deep) 100%);
     display:flex;
     align-items:center;
     justify-content:center;
   }
 
-  /* ==================== CSS: Accessibility — Reduced Motion ==================== */
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
   }
 
   /* ==================== CSS: Ambient Background Effects ==================== */
-  /* Container for floating bokeh orbs and sparkles */
   .ambient{position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none;}
-  /* Soft glowing orbs that drift slowly */
   .bokeh{
     position:absolute; border-radius:50%;
     background:radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(255,255,255,0) 65%);
@@ -75,7 +70,6 @@
     50%{transform:translateY(-40px) translateX(14px) scale(1.08);}
     100%{transform:translateY(0) translateX(0) scale(1);}
   }
-  /* Tiny twinkling gold sparkles */
   .spark{
     position:absolute; width:4px; height:4px; border-radius:50%;
     background:var(--gold-light); opacity:0.8;
@@ -84,7 +78,7 @@
   }
   @keyframes twinkle{0%,100%{opacity:0.15; transform:scale(0.8);} 50%{opacity:0.9; transform:scale(1.3);}}
 
-  /* ==================== CSS: Main Stage Container (Phone Card) ==================== */
+  /* ==================== CSS: Main Stage Container ==================== */
   .stage{
     position:relative; z-index:2;
     width:min(420px, 100vw);
@@ -98,43 +92,48 @@
     overflow:hidden;
     display:flex; flex-direction:column;
   }
-  /* Full-screen on small mobile devices */
   @media (max-width:460px){
     .stage{width:100vw; height:100vh; border-radius:0; border:none;}
   }
 
-  /* ==================== CSS: Progress Bar (Scene Indicators) ==================== */
+  /* ==================== CSS: Progress Bar ==================== */
   .progress{
     display:flex; gap:6px; justify-content:center;
     padding:18px 20px 8px;
     position:relative; z-index:5;
   }
-  /* Each progress segment track */
   .progress i{
     display:block; width:100%; height:3px; border-radius:3px;
     background:rgba(255,255,255,0.22); overflow:hidden; flex:1;
   }
-  /* Filled portion of each segment */
   .progress i b{
     display:block; height:100%; width:0%; background:var(--gold-light);
     transition:width .4s ease;
   }
 
-  /* ==================== CSS: Scene Container & Transitions ==================== */
+  /* ==================== CSS: Scene Container & Transitions (FIXED) ==================== */
   .scenes{position:relative; flex:1; overflow:hidden;}
-  /* Each scene — hidden by default, fades in when active */
+  
+  /* Each scene is fully hidden until active */
   .scene{
     position:absolute; inset:0;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     text-align:center; padding:26px 26px 34px;
-    opacity:0; pointer-events:none;
+    
+    /* FIX: Added visibility: hidden to completely remove invisible overlapping walls */
+    opacity:0; pointer-events:none; visibility:hidden; 
     transform:translateY(18px) scale(0.98);
-    transition:opacity .5s ease, transform .55s cubic-bezier(.2,.9,.25,1);
+    transition:opacity .5s ease, transform .55s cubic-bezier(.2,.9,.25,1), visibility 0s .55s;
   }
-  .scene.active{opacity:1; pointer-events:auto; transform:translateY(0) scale(1);}
+  
+  /* The active scene is forced to the front with z-index */
+  .scene.active{
+    opacity:1; pointer-events:auto; visibility:visible; z-index:10; 
+    transform:translateY(0) scale(1);
+    transition:opacity .5s ease, transform .55s cubic-bezier(.2,.9,.25,1), visibility 0s 0s;
+  }
 
   /* ==================== CSS: Shared Typography ==================== */
-  /* Small uppercase label above headings */
   .eyebrow{
     font-size:12px; letter-spacing:.28em; text-transform:uppercase;
     color:var(--gold-light); font-weight:600; margin-bottom:10px; opacity:.9;
@@ -142,12 +141,10 @@
   h1,h2{margin:0; font-family:'Cormorant Garamond', serif; font-weight:600; font-style:italic; line-height:1.08;}
   h1{font-size:clamp(30px,7.4vw,42px);}
   h2{font-size:clamp(24px,6vw,32px);}
-  /* Decorative script name (e.g. "Hiya") */
   .name{
     font-family:'Dancing Script', cursive; font-style:normal; font-weight:700;
     color:var(--gold-light); display:block; font-size:1.28em; line-height:1.1; margin-top:2px;
   }
-  /* Subtitle paragraph text */
   p.sub{font-size:14.5px; line-height:1.6; color:rgba(255,246,236,0.82); max-width:320px; margin:14px 0 0;}
 
   /* ==================== CSS: Buttons ==================== */
@@ -158,21 +155,21 @@
     padding:14px 30px; border-radius:999px; letter-spacing:.02em;
     box-shadow:0 10px 24px rgba(232,185,74,0.35), inset 0 1px 0 rgba(255,255,255,0.5);
     transition:transform .18s ease, box-shadow .18s ease;
+    position: relative; z-index: 10;
   }
   .btn:hover{transform:translateY(-2px);}
   .btn:active{transform:translateY(0) scale(0.97);}
-  /* Outlined secondary button variant */
   .btn.ghost{
     background:transparent; color:var(--cream);
     border:1.4px solid var(--line); box-shadow:none;
   }
   .btn.ghost:hover{background:rgba(255,255,255,0.08);}
-  /* Horizontal button group */
-  .btn-row{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap; justify-content:center;}
+  
+  /* FIX: Ensure button container stays up front */
+  .btn-row{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap; justify-content:center; position:relative; z-index:20;}
   .btn[disabled]{opacity:.45; pointer-events:none;}
 
   /* ==================== CSS: Scene 1 — Hero Welcome ==================== */
-  /* Background floating balloon emojis */
   .hero-balloons{position:absolute; inset:0; pointer-events:none;}
   .hero-balloons span{
     position:absolute; bottom:-120px; font-size:34px;
@@ -184,16 +181,14 @@
     50%{transform:translateY(-360px) rotate(4deg);}
     100%{transform:translateY(-760px) rotate(-4deg); opacity:0;}
   }
-  /* Birthday cake emoji with pop-in animation */
   .hero-icon{font-size:44px; margin-bottom:6px; animation:pop-in .6s cubic-bezier(.2,1.4,.4,1);}
   @keyframes pop-in{from{transform:scale(0.4); opacity:0;} to{transform:scale(1); opacity:1;}}
 
   /* ==================== CSS: Scene 2 — Pop the Balloons ==================== */
-  /* ---------- Scene 2: Balloons ---------- */
   .balloon-field{
     position:relative; width:100%; max-width:300px; min-height:260px;
     display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; align-items:end;
-    margin:10px 0 6px;
+    margin:10px 0 6px; z-index: 10;
   }
   .balloon-slot{
     position:relative; display:flex; flex-direction:column; align-items:center;
@@ -211,16 +206,15 @@
   .balloon svg{width:78px; height:96px; filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));}
   .balloon.popped{animation:none; transform:scale(0); opacity:0; pointer-events:none;}
   .balloon-word{
-    margin-top:8px; font-family:'Dancing Script', cursive; font-weight:700;
-    font-size:22px; color:var(--gold-light); opacity:0; transform:translateY(-8px) scale(0.7);
+    margin-top:3 px; font-family:'Dancing Script', cursive; font-weight:700;
+    font-size:30px; color:var(--gold-light); opacity:0; transform:translateY(-8px) scale(0.7);
     transition:opacity .4s ease, transform .4s cubic-bezier(.2,1.4,.4,1);
   }
   .balloon-word.show{opacity:1; transform:translateY(0) scale(1);}
   .balloon-counter{font-size:13px; letter-spacing:.08em; color:var(--gold-light); margin-top:4px;}
 
   /* ==================== CSS: Scene 3 — Blow the Candle ==================== */
-  .candle-wrap{position:relative; width:120px; height:220px; margin:14px auto 4px; cursor:pointer;}
-  /* Animated flame at top of candle */
+  .candle-wrap{position:relative; width:120px; height:220px; margin:14px auto 4px; cursor:pointer; z-index: 10;}
   .flame{
     position:absolute; left:50%; top:6px; width:22px; height:34px; transform:translateX(-50%);
     background:radial-gradient(circle at 50% 70%, #fff6c9 0%, var(--gold) 45%, #d9612f 85%);
@@ -233,9 +227,7 @@
     0%,100%{transform:translateX(-50%) scaleY(1) rotate(-2deg);}
     50%{transform:translateX(-50%) scaleY(1.12) rotate(2deg);}
   }
-  /* Extinguished flame state */
   .flame.out{animation:none; opacity:0; transform:translateX(-50%) scaleY(0.2);}
-  /* Smoke puff after blowing out */
   .smoke{
     position:absolute; left:50%; top:0; width:6px; height:6px; border-radius:50%;
     background:rgba(255,255,255,0.5); opacity:0; transform:translateX(-50%);
@@ -245,37 +237,124 @@
     0%{opacity:.7; transform:translateX(-50%) translateY(0) scale(1);}
     100%{opacity:0; transform:translateX(-50%) translateY(-60px) scale(3.2);}
   }
-  /* Wick between flame and candle body */
   .wick{position:absolute; left:50%; top:34px; width:3px; height:12px; background:#4a2c1c; transform:translateX(-50%); border-radius:2px;}
-  /* Striped pink-and-white candle body */
   .candle-body{
     position:absolute; left:50%; top:44px; width:46px; height:150px; transform:translateX(-50%);
     background:repeating-linear-gradient(180deg, var(--pink-soft) 0 14px, #fff 14px 28px);
     border-radius:8px; box-shadow:inset -6px 0 10px rgba(0,0,0,0.08), inset 6px 0 10px rgba(255,255,255,0.4);
   }
-  /* Hint text below candle */
   .candle-hint{font-size:13px; color:rgba(255,246,236,0.7); margin-top:8px;}
 
-  /* ==================== CSS: Scene 4 — Rose Bouquet ==================== */
-  .bouquet{position:relative; width:220px; height:210px; margin:6px auto 2px;}
-  /* Individual rose that blooms in on entry */
-  .rose{
-    position:absolute; bottom:0; font-size:40px; transform-origin:bottom center;
-    opacity:0; transform:translateY(30px) scale(0.5) rotate(var(--r,0deg));
-    animation:bloom .7s cubic-bezier(.2,1.3,.3,1) forwards;
+  /* ==================== CSS: Scene 4 — Custom Rose Bouquet Image ==================== */
+  .scene[data-scene="4"] {
+    background-color: #f7e6eb; /* Soft pastel pink background */
+    border-radius: inherit; /* Keeps the rounded corners of the stage */
   }
-  @keyframes bloom{to{opacity:1; transform:translateY(0) scale(1) rotate(var(--r,0deg));}}
-  /* Five roses positioned at different spots with staggered delays */
-  .rose.r1{left:6px; bottom:6px; animation-delay:.1s; --r:-10deg;}
-  .rose.r2{left:78px; bottom:34px; animation-delay:.35s; --r:0deg; font-size:48px;}
-  .rose.r3{left:150px; bottom:2px; animation-delay:.6s; --r:10deg;}
-  .rose.r4{left:42px; bottom:0px; animation-delay:.85s; --r:-4deg; font-size:32px;}
-  .rose.r5{left:120px; bottom:-4px; animation-delay:1.05s; --r:6deg; font-size:32px;}
-  /* Ribbon bow at bottom of bouquet */
-  .ribbon{position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); font-size:26px; opacity:0; animation:pop-in .5s ease forwards; animation-delay:1.3s;}
+  .bouquet-title {
+    font-family: 'Dancing Script', cursive;
+    color: #b73e5f;
+    font-size: 38px;
+    font-weight: 700;
+    font-style: normal;
+    margin-bottom: 40px;
+    margin-top: -30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .realistic-bouquet {
+    width: 260px;
+    max-width: 90%;
+    height: auto;
+    filter: drop-shadow(0 15px 25px rgba(0,0,0,0.15));
+    animation: float-bouquet 4s ease-in-out infinite;
+  }
+  @keyframes float-bouquet {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .btn-pink {
+    background: #e83e71 !important; /* Solid pink button */
+    color: #ffffff !important;
+    border-radius: 40px !important;
+    padding: 14px 40px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 15px rgba(232, 62, 113, 0.35) !important;
+  }
 
-  /* ==================== CSS: Scene 5 — Typewriter Message ==================== */
-  /* Frosted card holding the typed message */
+  /* ==================== CSS: Scene 5 — Photo Slideshow ==================== */
+  .slider-container {
+    position: relative; 
+    width: 260px; 
+    height: 320px;
+    margin: 14px auto 0; 
+    border-radius: 16px; 
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+    background: var(--glass-strong);
+    border: 1px solid var(--line);
+    z-index: 10;
+  }
+  .slide {
+    position: absolute; 
+    inset: 0;
+    opacity: 0; 
+    transition: opacity 0.5s ease;
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    pointer-events: none;
+  }
+  .slide.active { 
+    opacity: 1; 
+    z-index: 1; 
+    pointer-events: auto;
+  }
+  .slide img {
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover;
+  }
+  .slide-btn {
+    position: absolute; 
+    top: 50%; 
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.4); 
+    border: none; 
+    color: white;
+    width: 32px; 
+    height: 32px; 
+    border-radius: 50%;
+    cursor: pointer; 
+    z-index: 2; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    font-size: 16px; 
+    backdrop-filter: blur(4px);
+    transition: background 0.3s;
+  }
+  .slide-btn:hover { background: rgba(0, 0, 0, 0.7); }
+  .slide-btn.prev { left: 10px; }
+  .slide-btn.next { right: 10px; }
+  .slide-dots {
+    display: flex; 
+    gap: 8px; 
+    justify-content: center; 
+    margin-top: 16px;
+  }
+  .dot {
+    width: 8px; 
+    height: 8px; 
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3); 
+    transition: background 0.3s;
+  }
+  .dot.active { background: var(--gold-light); }
+
+  /* ==================== CSS: Scene 6 — Typewriter Message ==================== */
   .message-card{
     background:var(--glass-strong); border:1px solid var(--line); border-radius:18px;
     padding:22px 20px; max-width:320px; text-align:left;
@@ -284,35 +363,30 @@
     font-family:'Cormorant Garamond', serif; font-style:italic; font-size:16.5px; line-height:1.65;
     color:var(--cream); margin:0; min-height:190px;
   }
-  /* Blinking typewriter cursor */
   .caret{display:inline-block; width:2px; background:var(--gold-light); animation:blink 0.9s steps(1) infinite; margin-left:1px;}
   @keyframes blink{50%{opacity:0;}}
 
-  /* ==================== CSS: Scene 6 — Tap the Gift ==================== */
-  .gift-wrap{position:relative; width:150px; height:150px; margin:16px auto 4px; cursor:pointer;}
-  /* Gift box lid — flies open on tap */
+  /* ==================== CSS: Scene 7 — Tap the Gift ==================== */
+  .gift-wrap{position:relative; width:150px; height:150px; margin:16px auto 4px; cursor:pointer; z-index:10;}
   .gift-lid{
     position:absolute; top:0; left:0; width:150px; height:38px;
     background:linear-gradient(135deg, var(--rose), var(--rose-deep));
     border-radius:8px; transition:transform .5s cubic-bezier(.3,1.6,.4,1), opacity .5s ease;
     box-shadow:0 6px 14px rgba(0,0,0,.25);
-    z-index:2;
+    z-index:4;
   }
-  /* Bow knot on top of lid */
   .gift-lid::after{
     content:''; position:absolute; left:50%; top:-14px; width:16px; height:16px; transform:translateX(-50%);
     background:var(--gold-light); border-radius:50% 50% 0 0 / 60% 60% 0 0;
   }
-  .gift-lid.open{transform:translateY(-70px) rotate(-18deg); opacity:0;}
-  /* Vertical ribbon strip down the box */
+  .gift-lid.open{transform:translateY(-80px) rotate(-18deg); opacity:0;}
   .gift-ribbon-v{position:absolute; left:50%; top:0; width:14px; height:150px; transform:translateX(-50%); background:var(--gold-light); z-index:1;}
-  /* Pink gift box body */
   .gift-box{
     position:absolute; bottom:0; left:0; width:150px; height:112px;
     background:linear-gradient(135deg, var(--pink-soft), #ffbfd0);
     border-radius:6px 6px 12px 12px; box-shadow:0 12px 24px rgba(0,0,0,.25);
+    z-index:2;
   }
-  /* Golden glow burst when gift opens */
   .gift-glow{
     position:absolute; left:50%; top:20px; width:0; height:0; transform:translateX(-50%);
     border-radius:50%;
@@ -320,11 +394,29 @@
     transition:width .5s ease, height .5s ease; z-index:0;
   }
   .gift-glow.show{width:220px; height:220px;}
-  .gift-hint{font-size:13px; color:rgba(255,246,236,0.7); margin-top:10px;}
+  
+  .gift-image {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    width: 250px;
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    transform: translate(-50%, 0) scale(0.1); 
+    opacity: 0;
+    z-index: 3; 
+    transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.4, 1), opacity 0.5s ease;
+    pointer-events: none;
+  }
+  .gift-image.pop {
+    transform: translate(-50%, -100px) scale(1); 
+    opacity: 1;
+  }
+  
+  .gift-hint{font-size:13px; color:rgba(255,246,236,0.7); margin-top:20px;}
 
-  /* ==================== CSS: Scene 7 — Finale ==================== */
+  /* ==================== CSS: Scene 8 — Finale ==================== */
   .finale-icon{font-size:40px; animation:pop-in .6s cubic-bezier(.2,1.4,.4,1);}
-  /* HeartCraft branding footer */
   .brand{
     position:absolute; bottom:16px; left:0; right:0; text-align:center;
     font-family:'Dancing Script', cursive; font-size:20px; color:var(--gold-light);
@@ -343,13 +435,13 @@
 <!-- ==================== BODY: Page Content ==================== -->
 <body>
 
-  <!-- Ambient background layer — bokeh orbs & sparkles injected by JS -->
+  <!-- Ambient background layer -->
   <div class="ambient" id="ambient"></div>
 
   <!-- Main card container -->
   <div class="stage">
 
-    <!-- Progress bar — one segment per scene, filled by JS -->
+    <!-- Progress bar -->
     <div class="progress" id="progress"></div>
 
     <!-- All interactive scenes live here -->
@@ -357,13 +449,13 @@
 
       <!-- ===== Scene 1: Hero Welcome Screen ===== -->
       <section class="scene active" data-scene="1">
-        <div class="hero-balloons" id="heroBalloons"></div>  <!-- floating balloon emojis -->
-        <div class="hero-icon">🎂</div>                        <!-- birthday cake icon -->
-        <div class="eyebrow">HeartCraft Card</div>             <!-- small label -->
+        <div class="hero-balloons" id="heroBalloons"></div>
+        <div class="hero-icon">🎂</div>
+        <div class="eyebrow">HeartCraft Card</div>
         <h1>Happy Birthday,<span class="name">Hiya  </span></h1>
         <p class="sub">A little something made just for you. Are you excited for what's next?</p>
         <div class="btn-row">
-          <button class="btn" data-next>Let's begin ✨</button>  <!-- advances to Scene 2 -->
+          <button class="btn" data-next>Let's begin ✨</button>
         </div>
       </section>
 
@@ -371,10 +463,10 @@
       <section class="scene" data-scene="2">
         <div class="eyebrow">Step One</div>
         <h2>Pop all 4 balloons</h2>
-        <div class="balloon-field" id="balloonField"></div>     <!-- 4 SVG balloons injected by JS -->
+        <div class="balloon-field" id="balloonField"></div>
         <div class="balloon-counter"><span id="popCount">0</span> / 4 popped</div>
         <div class="btn-row">
-          <button class="btn" data-next disabled id="balloonNext">Continue</button>  <!-- enabled after all popped -->
+          <button class="btn" data-next disabled id="balloonNext">Continue</button>
         </div>
       </section>
 
@@ -382,11 +474,11 @@
       <section class="scene" data-scene="3">
         <div class="eyebrow">Step Two</div>
         <h2>Blow the candle<span class="name" style="font-size:.7em;">Hiya  </span></h2>
-        <div class="candle-wrap" id="candleWrap">              <!-- tap target for blowing out -->
-          <div class="flame" id="flame"></div>                  <!-- animated flame -->
-          <div class="smoke" id="smoke"></div>                <!-- smoke after blow-out -->
-          <div class="wick"></div>                              <!-- candle wick -->
-          <div class="candle-body"></div>                       <!-- striped candle body -->
+        <div class="candle-wrap" id="candleWrap">
+          <div class="flame" id="flame"></div>
+          <div class="smoke" id="smoke"></div>
+          <div class="wick"></div>
+          <div class="candle-body"></div>
         </div>
         <div class="candle-hint" id="candleHint">Tap the flame to make a wish</div>
         <div class="btn-row">
@@ -394,37 +486,85 @@
         </div>
       </section>
 
-      <!-- ===== Scene 4: Rose Bouquet Animation ===== -->
+      <!-- ===== Scene 4: Rose Bouquet Image Layout ===== -->
       <section class="scene" data-scene="4">
-        <div class="eyebrow">Step Three</div>
-        <h2>Your Rose Bouquet</h2>
-        <div class="bouquet" id="bouquet"></div>               <!-- roses built by JS on entry -->
+        <h2 class="bouquet-title">Your Rose Bouquet <span style="font-size: 30px;">🌹</span></h2>
+        
+        <div style="margin-bottom: 50px;">
+          <img src="./images/cejpynjlcpyua4aujuwf (1).png" alt="Rose Bouquet" class="realistic-bouquet">
+        </div>
+        
+        <div class="btn-row">
+          <button class="btn btn-pink" data-next>Continue &rarr;</button>
+        </div>
+      </section>
+
+      <!-- ===== Scene 5: Photo Slideshow (NEW) ===== -->
+      <section class="scene" data-scene="5">
+        <div class="eyebrow">YOU & ME</div>
+        <h2>Our Memories</h2>
+        
+        <div class="slider-container" id="photoSlider">
+          <!-- Slide 1 -->
+          <div class="slide active">
+            <img src="./images/one.JPG" alt="Memory 1">
+          </div>
+          <!-- Slide 2 -->
+          <div class="slide">
+            <img src="./images/two.JPG" alt="Memory 2">
+          </div>
+          <!-- Slide 3 -->
+          <div class="slide">
+            <img src="./images/three.JPG" alt="Memory 3">
+          </div>
+          <!-- Slide 4 -->
+          <div class="slide">
+            <img src="./images/four.JPG" alt="Memory 4">
+          </div>
+          <!-- Slide 5 -->
+          <div class="slide">
+            <img src="./images/five.JPG" alt="Memory 5">
+          </div>
+
+          <!-- Navigation Arrows -->
+          <button class="slide-btn prev" id="slidePrev">&#10094;</button>
+          <button class="slide-btn next" id="slideNext">&#10095;</button>
+        </div>
+        
+        <!-- Navigation Dots -->
+        <div class="slide-dots" id="slideDots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+
         <div class="btn-row">
           <button class="btn" data-next>Continue</button>
         </div>
       </section>
 
-      <!-- ===== Scene 5: Typewriter Love Message ===== -->
-      <section class="scene" data-scene="5">
-        <div class="eyebrow">Step Four</div>
+      <!-- ===== Scene 6: Typewriter Love Message ===== -->
+      <section class="scene" data-scene="6">
+        <div class="eyebrow">Step Five</div>
         <h2 style="margin-bottom:14px;">A Message From My Heart</h2>
         <div class="message-card">
-          <p id="typedMessage"><span class="caret">&nbsp;</span></p>  <!-- text typed character-by-character -->
+          <p id="typedMessage"><span class="caret">&nbsp;</span></p>
         </div>
         <div class="btn-row">
-          <button class="btn" data-next disabled id="msgNext">Continue</button>  <!-- enabled after typing done -->
+          <button class="btn" data-next disabled id="msgNext">Continue</button>
         </div>
       </section>
 
-      <!-- ===== Scene 6: Open the Gift Box ===== -->
-      <section class="scene" data-scene="6">
+      <!-- ===== Scene 7: Open the Gift Box ===== -->
+      <section class="scene" data-scene="7">
         <div class="eyebrow">One Last Thing</div>
         <h2>Tap the gift</h2>
-        <div class="gift-wrap" id="giftWrap">                  <!-- tap to open -->
-          <div class="gift-glow" id="giftGlow"></div>         <!-- golden glow on open -->
-          <div class="gift-lid" id="giftLid"></div>           <!-- lid that flies off -->
-          <div class="gift-ribbon-v"></div>                   <!-- vertical ribbon -->
-          <div class="gift-box"></div>                        <!-- box body -->
+        <div class="gift-wrap" id="giftWrap">
+          <div class="gift-glow" id="giftGlow"></div>
+          <img src="./images/Gemini_Generated_Image_3s0zfj3s0zfj3s0z.png" id="giftImage" class="gift-image" alt="Teddy Bear Birthday Present">
+          <div class="gift-lid" id="giftLid"></div>
+          <div class="gift-ribbon-v"></div>
+          <div class="gift-box"></div>
         </div>
         <div class="gift-hint" id="giftHint">Lots of love for you</div>
         <div class="btn-row">
@@ -432,14 +572,14 @@
         </div>
       </section>
 
-      <!-- ===== Scene 7: Finale & Replay ===== -->
-      <section class="scene" data-scene="7">
+      <!-- ===== Scene 8: Finale & Replay ===== -->
+      <section class="scene" data-scene="8">
         <div class="finale-icon">💌</div>
         <div class="eyebrow">With Love</div>
         <h1>Once again, Happy<br>Birthday<span class="name">Hiya!</span></h1>
         <p class="sub">Hope you loved your surprise. Made with every bit of warmth I could fit into one little card.</p>
         <div class="btn-row">
-          <button class="btn" id="replayBtn">↺ Replay</button>                              <!-- resets all scenes -->
+          <button class="btn" id="replayBtn">↺ Replay</button>
           <button class="btn ghost" id="letterBtn">Write a Love Letter via HeartCraft AI</button>
         </div>
         <div class="brand">HeartCraft<small>Personalized cards, crafted with heart</small></div>
@@ -452,44 +592,41 @@
 <script>
 (function(){
   /* ---------- Scene Navigation System ---------- */
-  const scenes = Array.from(document.querySelectorAll('.scene'));  // all 7 scene sections
-  const progressWrap = document.getElementById('progress');        // progress bar container
-  let current = 0;                                                  // index of active scene
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const progressWrap = document.getElementById('progress');
+  let current = 0;
 
-  // Build one progress segment per scene
   scenes.forEach(()=>{
     const i = document.createElement('i');
-    i.innerHTML = '<b></b>';  // inner bar that fills to 100%
+    i.innerHTML = '<b></b>';
     progressWrap.appendChild(i);
   });
   const bars = Array.from(progressWrap.children);
 
-  // Fill progress segments up to the current scene
   function updateProgress(){
     bars.forEach((bar, idx)=>{
       bar.querySelector('b').style.width = idx <= current ? '100%' : '0%';
     });
   }
 
-  // Switch to a specific scene by index
   function goTo(idx){
     scenes[current].classList.remove('active');
     current = Math.max(0, Math.min(scenes.length-1, idx));
     scenes[current].classList.add('active');
     updateProgress();
-    if(current===4) startTyping();  // trigger typewriter on Scene 5 entry
+    
+    // Typewriter is now in Scene 6 (index 5)
+    if(current===5) startTyping();
   }
   function next(){ goTo(current+1); }
   updateProgress();
 
-  // Wire all [data-next] buttons to advance scenes
   document.querySelectorAll('[data-next]').forEach(btn=>{
     btn.addEventListener('click', ()=>{ if(!btn.disabled) next(); });
   });
 
   /* ---------- Ambient Background: Bokeh Orbs + Sparkles ---------- */
   const ambient = document.getElementById('ambient');
-  // Create 10 drifting bokeh circles
   for(let i=0;i<10;i++){
     const b = document.createElement('div');
     b.className='bokeh';
@@ -500,7 +637,6 @@
     b.style.animationDuration=(8+Math.random()*10)+'s';
     ambient.appendChild(b);
   }
-  // Create 24 twinkling sparkles
   for(let i=0;i<24;i++){
     const s = document.createElement('div');
     s.className='spark';
@@ -535,7 +671,6 @@
       const dx = Math.cos(angle)*dist;
       const dy = Math.sin(angle)*dist - 40;
       p.style.transform = `translate(-50%,-50%)`;
-      // Animate each piece outward then fade
       p.animate([
         { transform:`translate(-50%,-50%) translate(0,0) rotate(0deg)`, opacity:1 },
         { transform:`translate(-50%,-50%) translate(${dx}px, ${dy+140}px) rotate(${360+Math.random()*360}deg)`, opacity:0 }
@@ -586,34 +721,32 @@
   const candleNext = document.getElementById('candleNext');
   document.getElementById('candleWrap').addEventListener('click', ()=>{
     if(flame.classList.contains('out')) return;
-    flame.classList.add('out');       // extinguish flame
-    smoke.classList.add('show');      // show smoke puff
+    flame.classList.add('out');       
+    smoke.classList.add('show');      
     candleHint.textContent = 'Make a wish… 🌙';
-    candleNext.disabled = false;      // unlock Continue button
+    candleNext.disabled = false;      
   });
 
-  /* ---------- Scene 4: Rose Bouquet Builder ---------- */
-  const bouquet = document.getElementById('bouquet');
-  let bouquetBuilt = false;
-  function buildBouquet(){
-    if(bouquetBuilt) return;
-    bouquetBuilt = true;
-    const roses = [
-      {cls:'r1', e:'🌹'}, {cls:'r2', e:'🌹'}, {cls:'r3', e:'🌹'}, {cls:'r4', e:'🌹'}, {cls:'r5', e:'🌹'}
-    ];
-    roses.forEach(r=>{
-      const s = document.createElement('div');
-      s.className = 'rose '+r.cls;
-      s.textContent = r.e;
-      bouquet.appendChild(s);
-    });
-    const ribbon = document.createElement('div');
-    ribbon.className='ribbon';
-    ribbon.textContent='🎀';
-    bouquet.appendChild(ribbon);
+  /* ---------- Scene 5: Photo Slideshow ---------- */
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+  let currentSlideIdx = 0;
+
+  function showSlide(idx) {
+    slides[currentSlideIdx].classList.remove('active');
+    dots[currentSlideIdx].classList.remove('active');
+    
+    // Calculate new index with wrap-around
+    currentSlideIdx = (idx + slides.length) % slides.length;
+    
+    slides[currentSlideIdx].classList.add('active');
+    dots[currentSlideIdx].classList.add('active');
   }
 
-  /* ---------- Scene 5: Typewriter Message Effect ---------- */
+  document.getElementById('slideNext').addEventListener('click', () => showSlide(currentSlideIdx + 1));
+  document.getElementById('slidePrev').addEventListener('click', () => showSlide(currentSlideIdx - 1));
+
+  /* ---------- Scene 6: Typewriter Message Effect ---------- */
   const fullMessage = "Dear Hiya  ,\n\nHappy birthday to someone truly special! You are sweet, loyal, my rock, and I'm so grateful to have you in my life. You bring so much warmth into every room you enter — every moment with you is precious.\n\nOn your special day, I wish you all the happiness and love that you deserve. May this year bring you countless beautiful moments and memories to hold onto.\n\nHere's to celebrating you — today and always.\n\nWith love.";
   const typedEl = document.getElementById('typedMessage');
   const msgNext = document.getElementById('msgNext');
@@ -622,7 +755,7 @@
     if(typingStarted) return;
     typingStarted = true;
     let i = 0;
-    const speed = 16;  // ms per character
+    const speed = 16;  
     function tick(){
       if(i <= fullMessage.length){
         const shown = fullMessage.slice(0,i).replace(/\n/g,'<br>');
@@ -630,52 +763,48 @@
         i++;
         setTimeout(tick, speed);
       } else {
-        msgNext.disabled = false;  // unlock Continue when done
+        msgNext.disabled = false;  
       }
     }
     tick();
   }
 
-  /* ---------- Scene 6: Open the Gift Box ---------- */
+  /* ---------- Scene 7: Open the Gift Box ---------- */
   const giftLid = document.getElementById('giftLid');
   const giftGlow = document.getElementById('giftGlow');
+  const giftImage = document.getElementById('giftImage');
   const giftHint = document.getElementById('giftHint');
   const giftNext = document.getElementById('giftNext');
   document.getElementById('giftWrap').addEventListener('click', ()=>{
     if(giftLid.classList.contains('open')) return;
-    giftLid.classList.add('open');    // lid flies off
-    giftGlow.classList.add('show');   // golden glow appears
+    giftLid.classList.add('open');    
+    giftGlow.classList.add('show');   
+    giftImage.classList.add('pop'); 
     burstConfetti(document.getElementById('giftWrap'), 22);
     giftHint.textContent = 'Lots of love for you! 💕';
-    giftNext.disabled = false;        // unlock Reveal button
+    giftNext.disabled = false;        
   });
 
-  /* ---------- Scene 7: Finale Actions (Replay & AI Letter) ---------- */
+  /* ---------- Scene 8: Finale Actions (Replay & AI Letter) ---------- */
   document.getElementById('replayBtn').addEventListener('click', ()=>{
-    // Reset all interactive state back to initial values
     popped = 0; popCountEl.textContent = 0; balloonNext.disabled = true;
     Array.from(balloonField.querySelectorAll('.balloon')).forEach(b=>b.classList.remove('popped'));
     Array.from(balloonField.querySelectorAll('.balloon-word')).forEach(w=>w.classList.remove('show'));
     flame.classList.remove('out'); smoke.classList.remove('show');
     candleHint.textContent = 'Tap the flame to make a wish'; candleNext.disabled = true;
-    bouquet.innerHTML=''; bouquetBuilt=false;
+    showSlide(0); // Reset slider to first image
     typedEl.innerHTML = '<span class="caret">&nbsp;</span>'; typingStarted=false; msgNext.disabled = true;
     giftLid.classList.remove('open'); giftGlow.classList.remove('show');
+    giftImage.classList.remove('pop'); 
     giftHint.textContent = 'Lots of love for you'; giftNext.disabled = true;
-    goTo(0);  // return to Scene 1
+    goTo(0);  
   });
+  
   document.getElementById('letterBtn').addEventListener('click', ()=>{
     alert('HeartCraft AI would open a Love Letter composer here ✍️💌');
   });
 
-  /* ---------- Lazy Bouquet Build: Trigger on Scene 4 Activation ---------- */
-  const observer = new MutationObserver(()=>{
-    const s4 = document.querySelector('.scene[data-scene="4"]');
-    if(s4.classList.contains('active')) buildBouquet();
-  });
-  observer.observe(document.querySelector('.scenes'), {subtree:true, attributes:true, attributeFilter:['class']});
-
-})();  // end IIFE — keeps all variables scoped
+})();
 </script>
 </body>
 </html>
